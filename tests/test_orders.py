@@ -33,7 +33,7 @@ def test_create_order_success(client, multiple_products):
     )
     
     assert response.status_code == status.HTTP_201_CREATED
-    data = response.json()
+    data = response.json()["data"]
     assert data["status"] == "Pending"
     assert len(data["items"]) == 2
     assert "id" in data
@@ -115,13 +115,13 @@ def test_get_order(client, sample_product):
             ]
         }
     )
-    order_id = create_response.json()["id"]
+    order_id = create_response.json()["data"]["id"]
     
     # Get order
     response = client.get(f"/api/v1/orders/{order_id}")
     
     assert response.status_code == status.HTTP_200_OK
-    data = response.json()
+    data = response.json()["data"]
     assert data["id"] == order_id
     assert len(data["items"]) == 1
 
@@ -137,7 +137,7 @@ def test_update_order_status(client, sample_product):
             ]
         }
     )
-    order_id = create_response.json()["id"]
+    order_id = create_response.json()["data"]["id"]
     
     # Update to Shipped
     response = client.patch(
@@ -146,7 +146,7 @@ def test_update_order_status(client, sample_product):
     )
     
     assert response.status_code == status.HTTP_200_OK
-    assert response.json()["status"] == "Shipped"
+    assert response.json()["data"]["status"] == "Shipped"
 
 
 def test_invalid_status_transition(client, sample_product):
@@ -160,7 +160,7 @@ def test_invalid_status_transition(client, sample_product):
             ]
         }
     )
-    order_id = create_response.json()["id"]
+    order_id = create_response.json()["data"]["id"]
     
     client.patch(
         f"/api/v1/orders/{order_id}/status",

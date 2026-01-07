@@ -7,10 +7,6 @@ from app.config import get_settings
 from app.api.v1 import api_router
 from app.exceptions.custom_exceptions import (
     DuplicateProductError,
-    InsufficientStockError,
-    ProductNotFoundError,
-    OrderNotFoundError,
-    InvalidStatusTransitionError
 )
 
 settings = get_settings()
@@ -38,7 +34,7 @@ app.include_router(api_router, prefix=settings.API_V1_PREFIX)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     """Handle Pydantic validation errors."""
     return JSONResponse(
-        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
         content={"detail": exc.errors(), "body": exc.body}
     )
 

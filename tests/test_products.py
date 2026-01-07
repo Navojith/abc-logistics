@@ -15,7 +15,7 @@ def test_create_product(client):
     )
     
     assert response.status_code == status.HTTP_201_CREATED
-    data = response.json()
+    data = response.json()["data"]
     assert data["name"] == "Laptop"
     assert float(data["price"]) == 999.99
     assert data["stock_quantity"] == 50
@@ -33,7 +33,7 @@ def test_create_product_invalid_stock(client):
         }
     )
     
-    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 def test_list_products(client, sample_product):
@@ -41,7 +41,7 @@ def test_list_products(client, sample_product):
     response = client.get("/api/v1/products?page=1&page_size=10")
     
     assert response.status_code == status.HTTP_200_OK
-    data = response.json()
+    data = response.json()["data"]
     assert "items" in data
     assert "total" in data
     assert "page" in data
@@ -53,7 +53,7 @@ def test_get_product(client, sample_product):
     response = client.get(f"/api/v1/products/{sample_product.id}")
     
     assert response.status_code == status.HTTP_200_OK
-    data = response.json()
+    data = response.json()["data"]
     assert data["id"] == sample_product.id
     assert data["name"] == sample_product.name
 
