@@ -12,6 +12,8 @@ A production-grade RESTful API for managing products and orders with robust stoc
 - **Migrations**: Alembic
 - **Testing**: Pytest with in-memory SQLite
 - **Containerization**: Docker & Docker Compose
+- **Orchestration**: kubernetes
+- **Rate limiting**: SlowApi
 
 ### Design Principles
 
@@ -124,6 +126,82 @@ pytest -v
 pytest tests/test_orders.py::test_create_order_success -v
 ```
 
+---
+
+## Kubernetes Setup (Minikube)
+
+This project includes a Kubernetes setup to run the Inventory & Order Management API with Postgres using Minikube. Follow these steps to run it locally.
+
+### Prerequisites
+
+- Docker Desktop (or any Docker engine)
+- Minikube
+- kubectl
+
+Create and add kubernetes secrets to: <code>k8s\secret.yaml</code>
+Refer to <code>k8s\secret.yaml.example</code>
+
+Make sure Minikube is installed and running:
+
+bash
+minikube start
+end
+
+---
+
+### Use Minikube Docker Daemon
+
+Build images inside Minikube so Kubernetes can access them:
+
+```bash
+minikube docker-env | Invoke-Expression
+```
+
+> Must be run every new terminal session before building the image.
+
+---
+
+### Build API Docker Image
+
+```bash
+docker build -t inventory-api:latest .
+docker images | findstr inventory-api
+```
+
+---
+
+### Apply Kubernetes Manifests
+
+```bash
+kubectl apply -f k8s/
+kubectl get pods -w
+```
+
+You should see:
+
+inventory-api-xxxx 1/1 Running
+inventory-api-yyyy 1/1 Running
+postgres-0 1/1 Running
+
+---
+
+### Access API
+
+```bash
+kubectl port-forward deployment/inventory-api 8000:8000
+```
+
+Now you can access the API at: http://localhost:8000
+
+### 7️⃣ Cleanup
+
+```bash
+kubectl delete pods --all
+minikube stop
+```
+
+---
+
 ## API Documentation
 
 ### Base URL
@@ -131,6 +209,8 @@ pytest tests/test_orders.py::test_create_order_success -v
 ```
 http://localhost:8000/docs
 ```
+
+---
 
 ### Status Transitions
 
@@ -140,6 +220,8 @@ Valid order status transitions:
 - `Pending` → `Cancelled` Allowed
 - `Shipped` → (terminal state) Not Allowed
 - `Cancelled` → (terminal state) Not Allowed
+
+---
 
 ## Design Decisions & Trade-offs
 
@@ -218,13 +300,7 @@ Valid order status transitions:
    - Request/response logging with correlation IDs
    - Performance metrics and slow query logging
 
-3. **Rate Limiting**
-
-   - Per-endpoint rate limits
-   - IP-based throttling
-   - Protection against abuse
-
-4. **Background Tasks**
+3. **Background Tasks**
    - Async order processing with Celery
    - Email notifications for order status changes
    - Inventory alerts for low stock

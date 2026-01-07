@@ -13,7 +13,7 @@ engine = create_engine(
     pool_size=5,
     max_overflow=10
 )
-conn = engine.connect()
+
 
 # Session factory
 SessionLocal = sessionmaker(
