@@ -1,0 +1,43 @@
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment files
+.env
+
+# VS Code settings
+.vscode/
+
+# Byte-compiled / optimized / DLL files
+*.pyd
+*.so
+
+# Logs
+*.log
+
+# Distribution / packaging
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Python virtual environments
+.venv/
+env/
+venv/
+
+# Alembic cache / pyc inside versions (optional)
+alembic/versions/__pycache__/
+
+# IDE / Editor folders
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+tree.txt
