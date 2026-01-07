@@ -41,3 +41,8 @@ alembic/versions/__pycache__/
 Thumbs.db
 
 tree.txt
+
+# Coverage reports
+htmlcov/
+
+

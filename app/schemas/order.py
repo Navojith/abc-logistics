@@ -2,6 +2,7 @@ from pydantic import BaseModel, Field, ConfigDict, field_validator
 from datetime import datetime
 from decimal import Decimal
 from typing import List
+from app.exceptions.custom_exceptions import DuplicateProductError
 from app.models.order import OrderStatus
 from app.schemas.product import ProductResponse
 
@@ -53,7 +54,7 @@ class OrderCreate(BaseModel):
         """Ensure no duplicate product IDs in order."""
         product_ids = [item.product_id for item in items]
         if len(product_ids) != len(set(product_ids)):
-            raise ValueError("Duplicate product IDs in order items")
+            raise DuplicateProductError("Duplicate product IDs in order items")
         return items
     
 

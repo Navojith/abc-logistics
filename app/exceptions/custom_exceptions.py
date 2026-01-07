@@ -43,3 +43,7 @@ class InvalidStatusTransitionError(HTTPException):
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Cannot transition from {current_status} to {new_status}"
         )
+
+class DuplicateProductError(Exception):
+    """Raised when duplicate product IDs are included in an order."""
+    pass

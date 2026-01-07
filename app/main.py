@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import get_settings
 from app.api.v1 import api_router
 from app.exceptions.custom_exceptions import (
+    DuplicateProductError,
     InsufficientStockError,
     ProductNotFoundError,
     OrderNotFoundError,
@@ -50,6 +51,12 @@ async def sqlalchemy_exception_handler(request: Request, exc: SQLAlchemyError):
         content={"detail": "Database error occurred"}
     )
 
+@app.exception_handler(DuplicateProductError)
+async def duplicate_product_exception_handler(request: Request, exc: DuplicateProductError):
+    return JSONResponse(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        content={"detail": str(exc)}
+    )
 
 @app.get("/health", tags=["health"])
 async def health_check():

@@ -5,6 +5,7 @@ from app.models.order_item import OrderItem
 from app.models.product import Product
 from app.schemas import OrderCreate
 from app.exceptions.custom_exceptions import (
+    DuplicateProductError,
     InsufficientStockError,
     ProductNotFoundError,
     OrderNotFoundError,
@@ -22,6 +23,9 @@ class OrderService:
         """
         product_ids = [item.product_id for item in order_data.items]
         
+        if len(product_ids) != len(set(product_ids)):
+            raise DuplicateProductError("Duplicate product IDs in order items")
+
         # Lock products for update
         stmt = (
             select(Product)

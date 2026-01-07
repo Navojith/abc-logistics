@@ -14,7 +14,7 @@ engine = create_engine(
     max_overflow=10
 )
 conn = engine.connect()
-print("Connected!")
+
 # Session factory
 SessionLocal = sessionmaker(
     autocommit=False,
