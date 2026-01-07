@@ -46,4 +46,4 @@ tree.txt
 # Coverage reports
 htmlcov/
 
-
+.pytest_cache

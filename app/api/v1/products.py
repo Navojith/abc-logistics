@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Request, status
 from sqlalchemy.orm import Session
 
 
-from app.api.dependencies import get_db
+from app.api.dependencies import get_db, limiter
 from app.schemas import (
     ProductCreate,
     ProductResponse,
@@ -22,7 +22,9 @@ router = APIRouter(prefix="/products", tags=["products"])
     status_code=status.HTTP_201_CREATED,
     summary="Create a new product"
 )
+@limiter.limit("5/minute")
 def create_product(
+    request: Request,
     product: ProductCreate,
     db: Session = Depends(get_db)
 ) -> ApiResponse[ProductResponse]:
@@ -39,7 +41,9 @@ def create_product(
     response_model=ApiResponse[PaginatedResponse[ProductResponse]],
     summary="List all products"
 )
+@limiter.limit("5/minute")
 def list_products(
+    request: Request,
     pagination: PaginationParams = Depends(),
     db: Session = Depends(get_db)
 ) -> ApiResponse[PaginatedResponse[ProductResponse]]:
@@ -68,7 +72,9 @@ def list_products(
     response_model=ApiResponse[ProductResponse],
     summary="Get product by ID"
 )
+@limiter.limit("5/minute")
 def get_product(
+    request: Request,
     product_id: int,
     db: Session = Depends(get_db)
 ) -> ApiResponse[ProductResponse]:

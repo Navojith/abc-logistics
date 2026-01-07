@@ -1,7 +1,7 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Request, status
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import get_db
+from app.api.dependencies import get_db, limiter
 from app.schemas import OrderCreate, OrderResponse, OrderStatusUpdate, ApiResponse, SuccessMessages
 from app.services.order_service import OrderService
 
@@ -14,7 +14,9 @@ router = APIRouter(prefix="/orders", tags=["orders"])
     status_code=status.HTTP_201_CREATED,
     summary="Create a new order"
 )
+@limiter.limit("5/minute")
 def create_order(
+    request: Request,
     order: OrderCreate,
     db: Session = Depends(get_db)
 ) -> ApiResponse[OrderResponse]:
@@ -33,7 +35,9 @@ def create_order(
     response_model=ApiResponse[OrderResponse],
     summary="Get order details"
 )
+@limiter.limit("5/minute")
 def get_order(
+    request: Request,
     order_id: int,
     db: Session = Depends(get_db)
 ) -> ApiResponse[OrderResponse]:
@@ -50,7 +54,9 @@ def get_order(
     response_model=ApiResponse[OrderResponse],
     summary="Update order status"
 )
+@limiter.limit("5/minute")
 def update_order_status(
+    request: Request,
     order_id: int,
     status_update: OrderStatusUpdate,
     db: Session = Depends(get_db)
