@@ -93,21 +93,6 @@ docker-compose down -v
 
 ## Running Tests
 
-### With Docker
-
-```bash
-# Run all tests
-docker-compose exec api pytest
-
-# Run with coverage
-docker-compose exec api pytest --cov=app --cov-report=html
-
-# Run specific test file
-docker-compose exec api pytest tests/test_orders.py -v
-```
-
-### Locally (without Docker)
-
 ```bash
 # Create virtual environment
 python -m venv .venv
